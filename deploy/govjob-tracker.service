@@ -1,0 +1,11 @@
+[Unit]
+Description=Check government job notifications
+StartLimitIntervalSec=1h
+StartLimitBurst=6
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/govjob-tracker sync --daily --browser
+# Retried if every source failed (usually Wi-Fi not up yet)
+Restart=on-failure
+RestartSec=5min

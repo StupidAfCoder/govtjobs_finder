@@ -1,0 +1,166 @@
+user_agent: "Mozilla/5.0 (X11; Linux x86_64) govjob-tracker/1.0 (personal job alerts)"
+timeout: 25s
+retries: 2
+# Browser for JavaScript sites (--browser). Empty = auto-detect.
+webdriver: ""        # geckodriver (LibreWolf/Firefox) or chromedriver (Chromium/Brave)
+browser_binary: ""   # e.g. /usr/bin/librewolf
+open_with: ""        # used by `open`; empty = your default browser
+
+# Regex, case-insensitive. A post alerts if any keyword matches (and no exclude does).
+keywords:
+  - '\bCDS\b'
+  - '\bAFCAT\b'
+  - '\bGATE\b'
+  - 'engineer'
+  - 'scientist'
+  - '\bCSE\b'
+  - 'computer science'
+  - 'officer'
+  - '\bSSC\b'
+  - 'combined graduate'
+  - 'grade.{0,4}\b[ab]\b'
+  - 'assistant manager'
+  - '\bAAO\b'
+  - 'specialist'
+  - '\bNABARD\b'
+  - '\bRRB\b'
+  - 'railway'
+  - '\bBEL\b'
+exclude:
+  - 'result'
+  - 'answer key'
+  - 'admit card'
+  - 'tender'
+  - 'short.?listed'
+  - 'medical consultant'
+  - 'retired'
+
+sources:
+  - name: upsc
+    enabled: true
+    category: central
+    track_all: false   # true = alert on everything from this board
+    render: true       # new site is JavaScript-driven: use --browser
+    url: https://www.upsc.gov.in/whats-new/
+    item: "a[href]"
+    include: '(?i)(exam|recruit|advertisement|notice|addendum|corrigendum|\.pdf)'
+
+  - name: ssc
+    enabled: true
+    type: json
+    category: central
+    url: "https://ssc.gov.in/api/general-website/portal/records?page=1&limit=50&contentType=notice-boards&key=createdAt&order=DESC&isAttachment=true&language=english&attributes=id,headline,examId,contentType,redirectUrl,startDate,endDate,language,createdAt"
+    base_url: https://ssc.gov.in/home/notice-board
+    file_base: https://ssc.gov.in/api/attachment/
+    items_path: data
+    title_key: headline
+    date_key: createdAt
+
+  - name: army
+    enabled: true
+    category: defence
+    url: https://joinindianarmy.nic.in/default.aspx
+    item: "a[href]"
+    include: '(?i)(notification|recruit|officer|entry|agniveer|\btgc\b|\btes\b|\bssc\b|\bncc\b|\bjag\b)'
+
+  - name: drdo
+    enabled: true
+    category: research
+    url: https://www.drdo.gov.in/drdo/offerings/vacancies
+    item: ".vacinfogroup"
+    title: ".vacanciess-desc"
+    link: "a[href]"
+
+  - name: isro
+    enabled: true
+    category: research
+    url: https://www.isro.gov.in/ISRO_EN/ViewAllOpportunities.html
+    item: "table tr"
+    title: "td.post | td.advNo"
+    date: "td.openDate"
+
+  - name: rbi
+    enabled: true
+    category: banking
+    render: true
+    url: https://opportunities.rbi.org.in/Scripts/Vacancies.aspx
+
+  - name: freejobalert
+    enabled: true
+    category: aggregator
+    url: https://www.freejobalert.com/latest-notifications/
+    item: "table tr"
+    title: "td:nth-child(2) | td:nth-child(3)"
+    link: "td:last-child a[href]"
+    date: "td:nth-child(1)"
+  
+  - name: ibps
+    enabled: true
+    category: banking
+    render: true
+    url: https://www.ibps.in/index.php/careers/
+    item: "div.tender"
+    title: ".first-heading"
+    link: "a[href]"
+    date: ".second-heading"
+
+  # Below: generic link scan (no selectors). Add selectors if one is noisy.
+  - {name: sbi, enabled: true, category: banking, url: "https://sbi.bank.in/web/careers/current-openings"}
+  - {name: lic, enabled: true, category: banking, url: "https://licindia.in/careers"}
+  - {name: nabard, enabled: false, render: true, category: banking, url: "https://www.nabard.org/careers-notices1.aspx?cid=693&id=26"}
+  - {name: sebi, enabled: true, category: banking, url: "https://www.sebi.gov.in/sebiweb/about/AboutAction.do?doVacancies=yes"}
+  - {name: ntpc, enabled: false, category: psu, url: "https://careers.ntpc.co.in/"}
+  - {name: ongc, enabled: true, category: psu, url: "https://ongcindia.com/web/eng/career"}
+  - {name: bhel, enabled: false, category: psu, url: "https://careers.bhel.in/"}
+  - {name: powergrid, enabled: true, category: psu, url: "https://www.powergrid.in/en/job-opportunities"}
+  - {name: bel, enabled: false, category: psu, url: "https://bel-india.in/job-notifications/"}
+  - {name: hal, enabled: false, category: psu, url: "https://hal-india.co.in/"}
+  - {name: iocl, enabled: false, category: psu, url: "https://iocl.com/latest-job-opening"}
+  - {name: gail, enabled: false, category: psu, url: "https://gailonline.com/CRApplyingGail.html"}
+  - {name: sail, enabled: true, category: psu, url: "https://sailcareers.com/"}
+  - {name: coalindia, enabled: true, category: psu, url: "https://www.coalindia.in/career-cil/"}
+  - {name: npcil, enabled: true, category: psu, url: "https://www.npcilcareers.co.in/"}
+  - {name: barc, enabled: false, category: research, url: "https://www.barc.gov.in/careers/recruitment.html"}
+  - {name: cdac, enabled: true, category: research, url: "https://www.cdac.in/index.aspx?id=current_jobs"}
+  - {name: nic, enabled: false, category: research, url: "https://recruitment.nic.in/"}
+  - {name: nielit, enabled: false, category: research, url: "https://www.nielit.gov.in/recruitments"}
+  - {name: ncs, enabled: true, category: central, url: "https://www.ncs.gov.in/"}
+  - {name: nta, enabled: true, category: central, url: "https://nta.ac.in/"}
+  - {name: rrb, enabled: false, category: central, url: "https://www.rrbcdg.gov.in/"}
+  - {name: afcat, enabled: true, category: defence, url: "https://afcat.edcil.co.in/"}
+  - {name: navy, enabled: true, category: defence, url: "https://www.joinindiannavy.gov.in/"}
+  - {name: pfrda, enabled: true, category: banking, url: "https://www.pfrda.org.in/web/pfrda/get-to-know/careers/vacancies"}
+  - {name: irdai, enabled: true, category: banking, url: "https://irdai.gov.in/notifications/vacancies"}
+
+  # State boards: flip enabled to true for the states you want.
+  - {name: hpsc, enabled: false, category: state, url: "https://hpsc.gov.in/"}
+  - {name: hssc, enabled: false, category: state, url: "https://hssc.gov.in/publicNotice"}
+  - {name: uppsc, enabled: false, category: state, url: "https://uppsc.up.nic.in/"}
+  - {name: bpsc, enabled: false, category: state, url: "https://bpsc.bihar.gov.in/"}
+  - {name: rpsc, enabled: false, category: state, url: "https://rpsc.rajasthan.gov.in/"}
+  - {name: mppsc, enabled: false, category: state, url: "https://mppsc.mp.gov.in/"}
+  - {name: mpsc_mh, enabled: false, category: state, url: "https://mpsc.gov.in/home"}
+  - {name: gpsc, enabled: false, category: state, url: "https://gpsc.gujarat.gov.in/"}
+  - {name: ppsc, enabled: false, category: state, url: "https://www.ppsc.gov.in/"}
+  - {name: hppsc, enabled: false, category: state, url: "https://hppsc.hp.gov.in/"}
+  - {name: ukpsc, enabled: false, category: state, url: "https://psc.uk.gov.in/"}
+  - {name: jkpsc, enabled: false, category: state, url: "https://jkpsc.nic.in/"}
+  - {name: jpsc, enabled: false, category: state, url: "https://www.jpsc.gov.in/"}
+  - {name: cgpsc, enabled: false, category: state, url: "https://psc.cg.gov.in/"}
+  - {name: wbpsc, enabled: false, category: state, url: "https://psc.wb.gov.in/"}
+  - {name: opsc, enabled: false, category: state, url: "https://www.opsc.gov.in/"}
+  - {name: apsc, enabled: false, category: state, url: "https://apsc.nic.in/"}
+  - {name: appsc, enabled: false, category: state, url: "https://psc.ap.gov.in/"}
+  - {name: tgpsc, enabled: false, category: state, url: "https://www.tgpsc.gov.in/"}
+  - {name: kpsc, enabled: false, category: state, url: "https://kpsc.kar.nic.in/"}
+  - {name: kerala_psc, enabled: false, category: state, url: "https://www.keralapsc.gov.in/"}
+  - {name: tnpsc, enabled: false, category: state, url: "https://www.tnpsc.gov.in/"}
+  - {name: goa_psc, enabled: false, category: state, url: "https://gpsc.goa.gov.in/"}
+  - {name: manipur_psc, enabled: false, category: state, url: "https://mpscmanipur.gov.in/"}
+  - {name: meghalaya_psc, enabled: false, category: state, url: "https://mpsc.meghalaya.gov.in/"}
+  - {name: mizoram_psc, enabled: false, category: state, url: "https://mpsc.mizoram.gov.in/"}
+  - {name: nagaland_psc, enabled: false, category: state, url: "https://npsc.nagaland.gov.in/"}
+  - {name: sikkim_psc, enabled: false, category: state, url: "https://spsc.sikkim.gov.in/"}
+  - {name: tripura_psc, enabled: false, category: state, url: "https://tpsc.tripura.gov.in/"}
+  - {name: arunachal_psc, enabled: false, category: state, url: "https://appsc.gov.in/"}
+  - {name: dsssb_delhi, enabled: false, category: state, url: "https://dsssb.delhi.gov.in/"}
